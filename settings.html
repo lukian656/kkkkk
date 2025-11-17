@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stargram — Настройки профиля</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at top,#18354a 0,#050b12 45%,#020309 100%);
+      height:100vh;width:100vw;margin:0;color:#fff;
+    }
+    .layout{display:flex;height:100vh;width:100vw;background:linear-gradient(145deg,#101827,#050b12);}
+    .settings-sidebar{
+      width:260px;background:linear-gradient(180deg,#111827,#050b12);
+      border-right:1px solid rgba(15,23,42,.9);padding-top:18px;
+    }
+    .user-block{padding:0 18px 18px;border-bottom:1px solid rgba(31,41,55,.9);display:flex;align-items:center;gap:10px;}
+    .user-avatar{
+      width:42px;height:42px;border-radius:50%;background:#111827 url('https://via.placeholder.com/80') center/cover no-repeat;
+      background-size:cover;background-position:center;
+    }
+    .user-info-main{flex:1}
+    .user-name{font-size:15px;font-weight:600}
+    .user-status{font-size:11px;color:#4ade80}
+    .menu{margin-top:10px;}
+    .menu-item{
+      display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:14px;
+      cursor:pointer;color:#e5e7eb;
+    }
+    .menu-item.active{background:#3f4c3a;}
+    .menu-item:hover{background:rgba(55,65,81,.8);}    
+    .menu-icon{
+      width:26px;height:26px;border-radius:999px;background:#1e293b;
+      display:flex;align-items:center;justify-content:center;font-size:14px;
+    }
+
+    .settings-main{
+      flex:1;padding:26px 40px;overflow-y:auto;position:relative;
+    }
+    .back-link{
+      position:absolute;left:40px;top:18px;font-size:13px;color:#9ca3af;cursor:pointer;
+    }
+    .back-link span{color:#facc15;}
+    .section-title{font-size:20px;font-weight:600;margin-bottom:14px;}
+    .section{display:none;}
+    .section.active{display:block;}
+    .settings-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:24px;}
+    .avatar-area{display:flex;flex-direction:column;align-items:center;margin-bottom:26px;}
+    .avatar-circle{
+      width:120px;height:120px;border-radius:50%;background:#111827 url('https://via.placeholder.com/150') center/cover no-repeat;
+      background-size:cover;background-position:center;
+      position:relative;
+    }
+    .avatar-upload{
+      position:absolute;bottom:6px;right:6px;width:32px;height:32px;border-radius:50%;
+      background:#111827;border:2px solid #facc15;display:flex;align-items:center;justify-content:center;font-size:16px;
+    }
+    .avatar-remove{margin-top:8px;font-size:13px;color:#f97316;cursor:pointer;}
+
+    .form-grid{max-width:560px;margin:0 auto;}
+    label{display:block;font-size:13px;margin-top:14px;margin-bottom:4px;color:#e5e7eb;}
+    input,textarea{
+      width:100%;padding:8px 10px;border-radius:4px;border:none;
+      background:#0f172a;color:#e5e7eb;font-size:14px;
+    }
+    textarea{min-height:80px;resize:vertical;}
+    .hint{font-size:11px;color:#9ca3af;margin-top:4px;}
+    .btn-row{display:flex;justify-content:flex-start;margin-top:16px;gap:12px;}
+    .btn-primary{
+      border:none;border-radius:999px;padding:8px 20px;font-size:14px;font-weight:600;cursor:pointer;
+      background:linear-gradient(90deg,#3b82f6,#0ea5e9);color:#f9fafb;
+    }
+    .btn-primary:hover{filter:brightness(1.05);}
+    .btn-link{background:none;border:none;color:#facc15;font-size:13px;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="settings-sidebar">
+      <div class="user-block">
+        <div class="user-avatar" id="sidebarAvatar"></div>
+        <div class="user-info-main">
+          <div class="user-name" id="sidebarName">User</div>
+          <div class="user-status">online</div>
+        </div>
+      </div>
+      <nav class="menu">
+        <div class="menu-item active"><div class="menu-icon">👤</div><span>Профиль</span></div>
+        <div class="menu-item"><div class="menu-icon">📧</div><span>Смена email</span></div>
+        <div class="menu-item"><div class="menu-icon">🔒</div><span>Смена пароля</span></div>
+        <div class="menu-item"><div class="menu-icon">📞</div><span>Привязка телефона</span></div>
+        <div class="menu-item"><div class="menu-icon">🌐</div><span>Язык интерфейса</span></div>
+      </nav>
+    </aside>
+    <main class="settings-main">
+      <div class="back-link" onclick="window.location.href='index.html'">
+        ← <span>Вернуться в чат</span>
+      </div>
+      <div class="settings-title">Настройки</div>
+
+      <!-- Профиль -->
+      <section class="section active" id="section-profile">
+        <div class="avatar-area">
+          <div class="avatar-circle" id="profileAvatar">
+            <div class="avatar-upload" id="avatarUploadBtn">📷</div>
+            <input type="file" id="avatarFile" accept="image/*" style="display:none" />
+          </div>
+          <div class="avatar-remove" id="avatarRemoveBtn">Удалить фото</div>
+        </div>
+        <div class="form-grid">
+          <div class="section-title">Профиль</div>
+          <label>Имя (обязательно)</label>
+          <input type="text" id="fullName" placeholder="Ваше имя" />
+
+          <label>Фамилия (необязательно)</label>
+          <input type="text" id="lastName" />
+
+          <label>О себе</label>
+          <textarea id="about" placeholder="Любые подробности, например: возраст, род занятий или город."></textarea>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="saveProfileBtn">Сохранить</button>
+          </div>
+
+          <label style="margin-top:26px;">Имя пользователя</label>
+          <input type="text" id="username" placeholder="никнейм" />
+          <div class="hint">Вы можете выбрать публичное имя пользователя. Минимальная длина — 3 символа.</div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="saveUsernameBtn">Сохранить</button>
+            <button class="btn-link" onclick="window.location.href='index.html'">Вернуться в чат</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Смена email -->
+      <section class="section" id="section-email">
+        <div class="form-grid">
+          <div class="section-title">Смена email</div>
+          <label>Текущий email</label>
+          <input type="email" id="currentEmail" disabled />
+
+          <label>Новый email</label>
+          <input type="email" id="newEmail" placeholder="example@domain.com" />
+
+          <div class="btn-row">
+            <button class="btn-primary" id="saveEmailBtn">Сохранить email</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Смена пароля (фронт-демо) -->
+      <section class="section" id="section-password">
+        <div class="form-grid">
+          <div class="section-title">Смена пароля</div>
+          <label>Текущий пароль</label>
+          <input type="password" id="oldPassword" />
+
+          <label>Новый пароль</label>
+          <input type="password" id="newPassword" />
+
+          <label>Повторите новый пароль</label>
+          <input type="password" id="repeatPassword" />
+
+          <div class="btn-row">
+            <button class="btn-primary" id="savePasswordBtn">Сохранить пароль</button>
+          </div>
+          <div class="hint">Сейчас пароль хранится только локально в браузере (демо, без сервера).</div>
+        </div>
+      </section>
+
+      <!-- Телефон -->
+      <section class="section" id="section-phone">
+        <div class="form-grid">
+          <div class="section-title">Привязка телефона</div>
+          <label>Номер телефона</label>
+          <input type="tel" id="phone" placeholder="+380..." />
+          <div class="btn-row">
+            <button class="btn-primary" id="savePhoneBtn">Сохранить номер</button>
+          </div>
+          <div class="hint">Телефон также сохраняется только в вашем браузере.</div>
+        </div>
+      </section>
+
+      <!-- Язык -->
+      <section class="section" id="section-language">
+        <div class="form-grid">
+          <div class="section-title">Язык интерфейса</div>
+          <label>Выберите язык</label>
+          <select id="language" style="width:100%;padding:8px 10px;border-radius:4px;border:none;background:#0f172a;color:#e5e7eb;">
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+            <option value="en">English</option>
+          </select>
+          <div class="btn-row">
+            <button class="btn-primary" id="saveLanguageBtn">Сохранить язык</button>
+          </div>
+          <div class="hint">Для простоты язык влияет только на сохранённое значение в настройках.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    function loadProfile() {
+      let profile = null;
+      try { profile = JSON.parse(localStorage.getItem('sg_profile') || 'null'); } catch(e) { profile = null; }
+      if (!profile) {
+        const storedName = localStorage.getItem('sg_user_name') || 'User';
+        profile = { fullName: storedName, username: storedName, about: '', lastName: '', avatar: null };
+      }
+      return profile;
+    }
+
+    function saveProfile(profile) {
+      localStorage.setItem('sg_profile', JSON.stringify(profile));
+      if (profile.username) {
+        localStorage.setItem('sg_user_name', profile.username);
+      }
+    }
+
+    const sidebarNameEl = document.getElementById('sidebarName');
+    const sidebarAvatarEl = document.getElementById('sidebarAvatar');
+    const profileAvatarEl = document.getElementById('profileAvatar');
+    const avatarUploadBtn = document.getElementById('avatarUploadBtn');
+    const avatarFileInput = document.getElementById('avatarFile');
+    const avatarRemoveBtn = document.getElementById('avatarRemoveBtn');
+    const fullNameInput = document.getElementById('fullName');
+    const lastNameInput = document.getElementById('lastName');
+    const aboutInput = document.getElementById('about');
+    const usernameInput = document.getElementById('username');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+    const currentEmailInput = document.getElementById('currentEmail');
+    const newEmailInput = document.getElementById('newEmail');
+    const saveEmailBtn = document.getElementById('saveEmailBtn');
+    const oldPasswordInput = document.getElementById('oldPassword');
+    const newPasswordInput = document.getElementById('newPassword');
+    const repeatPasswordInput = document.getElementById('repeatPassword');
+    const savePasswordBtn = document.getElementById('savePasswordBtn');
+    const phoneInput = document.getElementById('phone');
+    const savePhoneBtn = document.getElementById('savePhoneBtn');
+    const languageSelect = document.getElementById('language');
+    const saveLanguageBtn = document.getElementById('saveLanguageBtn');
+    const menuItems = document.querySelectorAll('.menu-item');
+    const sections = {
+      profile: document.getElementById('section-profile'),
+      email: document.getElementById('section-email'),
+      password: document.getElementById('section-password'),
+      phone: document.getElementById('section-phone'),
+      language: document.getElementById('section-language'),
+    };
+
+    let profile = loadProfile();
+
+    function applyProfileToUI() {
+      const displayName = profile.fullName || profile.username || 'User';
+      sidebarNameEl.textContent = displayName;
+      fullNameInput.value = profile.fullName || '';
+      lastNameInput.value = profile.lastName || '';
+      aboutInput.value = profile.about || '';
+      usernameInput.value = profile.username || '';
+
+      if (profile.avatar) {
+        sidebarAvatarEl.style.backgroundImage = `url(${profile.avatar})`;
+        profileAvatarEl.style.backgroundImage = `url(${profile.avatar})`;
+      } else {
+        sidebarAvatarEl.style.backgroundImage = "url('https://via.placeholder.com/80')";
+        profileAvatarEl.style.backgroundImage = "url('https://via.placeholder.com/150')";
+      }
+    }
+
+    // Загрузка доп. полей
+    currentEmailInput.value = localStorage.getItem('sg_user_email') || '';
+    newEmailInput.value = '';
+    phoneInput.value = localStorage.getItem('sg_phone') || '';
+    const storedLang = localStorage.getItem('sg_lang') || 'ru';
+    languageSelect.value = storedLang;
+
+    applyProfileToUI();
+
+    avatarUploadBtn.addEventListener('click', () => avatarFileInput.click());
+    avatarFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        profile.avatar = reader.result;
+        saveProfile(profile);
+        applyProfileToUI();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    avatarRemoveBtn.addEventListener('click', () => {
+      profile.avatar = null;
+      saveProfile(profile);
+      applyProfileToUI();
+    });
+
+    // Профиль
+    saveProfileBtn.addEventListener('click', () => {
+      profile.fullName = fullNameInput.value.trim() || profile.fullName || 'User';
+      profile.lastName = lastNameInput.value.trim();
+      profile.about = aboutInput.value.trim();
+      saveProfile(profile);
+      applyProfileToUI();
+      alert('Профиль сохранен');
+    });
+
+    saveUsernameBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      if (username.length < 3) {
+        alert('Ник должен быть не короче 3 символов');
+        return;
+      }
+      profile.username = username;
+      saveProfile(profile);
+      applyProfileToUI();
+      alert('Имя пользователя сохранено');
+    });
+
+    // Email
+    saveEmailBtn.addEventListener('click', () => {
+      const newEmail = newEmailInput.value.trim();
+      if (!newEmail) { alert('Введите новый email'); return; }
+      localStorage.setItem('sg_user_email', newEmail);
+      currentEmailInput.value = newEmail;
+      newEmailInput.value = '';
+      alert('Email сохранён');
+    });
+
+    // Пароль (демо, без сервера)
+    savePasswordBtn.addEventListener('click', () => {
+      const newPass = newPasswordInput.value;
+      const repeatPass = repeatPasswordInput.value;
+      if (!newPass || newPass.length < 6) {
+        alert('Новый пароль должен быть не короче 6 символов');
+        return;
+      }
+      if (newPass !== repeatPass) {
+        alert('Пароли не совпадают');
+        return;
+      }
+      localStorage.setItem('sg_password', newPass);
+      oldPasswordInput.value = '';
+      newPasswordInput.value = '';
+      repeatPasswordInput.value = '';
+      alert('Пароль (локально) сохранён');
+    });
+
+    // Телефон
+    savePhoneBtn.addEventListener('click', () => {
+      const phone = phoneInput.value.trim();
+      if (!phone) { alert('Введите номер телефона'); return; }
+      localStorage.setItem('sg_phone', phone);
+      alert('Телефон сохранён');
+    });
+
+    // Язык
+    saveLanguageBtn.addEventListener('click', () => {
+      const lang = languageSelect.value;
+      localStorage.setItem('sg_lang', lang);
+      alert('Язык сохранён');
+    });
+
+    // Переключение разделов
+    function setActiveSection(key) {
+      Object.values(sections).forEach(sec => sec.classList.remove('active'));
+      sections[key].classList.add('active');
+    }
+
+    menuItems.forEach((item, index) => {
+      item.addEventListener('click', () => {
+        menuItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        if (index === 0) setActiveSection('profile');
+        if (index === 1) setActiveSection('email');
+        if (index === 2) setActiveSection('password');
+        if (index === 3) setActiveSection('phone');
+        if (index === 4) setActiveSection('language');
+      });
+    });
+  </script>
+</body>
+</html>

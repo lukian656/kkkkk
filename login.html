@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stargram — Вход</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at top,#18354a 0,#050b12 45%,#020309 100%);
+      height:100vh;width:100vw;display:flex;align-items:center;justify-content:center;color:#fff;
+    }
+    .card{
+      width:420px;background:rgba(15,23,42,.96);
+      border-radius:14px;padding:26px 32px 28px;
+      box-shadow:0 24px 60px rgba(0,0,0,.7);
+    }
+    .title{
+      text-align:center;font-size:28px;font-weight:700;margin-bottom:10px;color:#facc15;
+    }
+    .subtitle{
+      text-align:center;font-size:20px;font-weight:600;margin-bottom:24px;
+    }
+    label{display:block;font-size:13px;margin-bottom:6px;margin-top:12px;color:#e5e7eb}
+    input{
+      width:100%;padding:8px 10px;border-radius:6px;border:1px solid #374151;
+      background:#111827;color:#e5e7eb;font-size:14px;
+    }
+    .captcha{
+      margin-top:18px;background:#0f172a;border-radius:6px;padding:10px;min-height:78px;
+      display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#9ca3af;font-size:12px;
+      gap:6px;
+    }
+    .captcha-row{display:flex;align-items:center;gap:10px;font-size:14px;}
+    .captcha-code{
+      padding:6px 10px;border-radius:6px;background:#020617;border:1px dashed #4b5563;
+      letter-spacing:3px;font-weight:600;color:#e5e7eb;
+    }
+    .captcha-refresh{
+      border:none;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;
+      background:#111827;color:#e5e7eb;
+    }
+    .captcha-input{width:100%;}
+    .btn-primary{
+      width:100%;margin-top:18px;border:none;border-radius:999px;padding:10px 0;
+      font-size:15px;font-weight:600;cursor:pointer;
+      background:linear-gradient(90deg,#facc15,#f97316);color:#111827;
+    }
+    .btn-primary:hover{filter:brightness(1.05)}
+    .alt{margin-top:16px;text-align:center;font-size:13px;color:#d1d5db}
+    .alt a{color:#facc15;text-decoration:none}
+    .alt a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Stargram</div>
+    <div class="subtitle">Вход в аккаунт</div>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" required />
+
+      <label for="password">Пароль</label>
+      <input id="password" type="password" required />
+
+      <div class="captcha">
+        <div class="captcha-row">
+          <span>Введите код:</span>
+          <span id="captchaCode" class="captcha-code"></span>
+          <button type="button" id="captchaRefresh" class="captcha-refresh">Обновить</button>
+        </div>
+        <div class="captcha-input">
+          <input id="captchaInput" type="text" placeholder="Повторите код с картинки" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Войти</button>
+    </form>
+    <div class="alt">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></div>
+  </div>
+  <script>
+    const API_BASE = '';
+    const loginForm = document.getElementById('loginForm');
+    const captchaCodeEl = document.getElementById('captchaCode');
+    const captchaInputEl = document.getElementById('captchaInput');
+    const captchaRefreshBtn = document.getElementById('captchaRefresh');
+
+    function generateCaptcha() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      captchaCodeEl.textContent = code;
+      captchaInputEl.value = '';
+    }
+
+    captchaRefreshBtn.addEventListener('click', function() {
+      generateCaptcha();
+    });
+
+    generateCaptcha();
+
+    loginForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const typed = captchaInputEl.value.trim().toUpperCase();
+      const real = captchaCodeEl.textContent.trim().toUpperCase();
+      if (!typed || typed !== real) {
+        alert('Неверно введён код капчи');
+        generateCaptcha();
+        return;
+      }
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      try {
+        const resp = await fetch(API_BASE + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          alert(data.error || 'Ошибка входа');
+          generateCaptcha();
+          return;
+        }
+
+        const user = data.user || {};
+        const username = user.username || (email.split('@')[0] || 'User');
+
+        localStorage.setItem('sg_user_email', user.email || email);
+        localStorage.setItem('sg_user_name', username);
+        const profile = {
+          fullName: username,
+          username: username,
+          about: '',
+          lastName: '',
+          avatar: null,
+        };
+        localStorage.setItem('sg_profile', JSON.stringify(profile));
+
+        window.location.href = 'index.html';
+      } catch (err) {
+        console.error('Login failed', err);
+        alert('Ошибка соединения с сервером');
+        generateCaptcha();
+      }
+    });
+  </script>
+</body>
+</html>

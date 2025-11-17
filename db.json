@@ -1,0 +1,48 @@
+{
+  "rooms": {
+    "global": [
+      {
+        "from": "Drevox",
+        "text": "аііваввіавфівфівіфв",
+        "time": "13:26",
+        "roomId": "global"
+      }
+    ],
+    "channel:323232": [],
+    "pm:drevia|drevox": [
+      {
+        "from": "Drevia",
+        "text": "привит",
+        "time": "12:59",
+        "roomId": "pm:drevia|drevox"
+      },
+      {
+        "from": "Drevox",
+        "text": "првиетї",
+        "time": "13:22",
+        "roomId": "pm:drevia|drevox"
+      },
+      {
+        "from": "Drevia",
+        "text": "ппвапвапрвпвагшпрлоилпиавапє",
+        "time": "13:25",
+        "roomId": "pm:drevia|drevox"
+      },
+      {
+        "from": "Drevox",
+        "text": "хуй",
+        "time": "16:48",
+        "roomId": "pm:drevia|drevox"
+      },
+      {
+        "from": "Drevox",
+        "text": "члекн",
+        "time": "16:48",
+        "roomId": "pm:drevia|drevox"
+      }
+    ],
+    "pm:drev|drevox": []
+  },
+  "users": {},
+  "roomOwners": {}
+}

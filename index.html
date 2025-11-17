@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Messenger UI</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:#0e1621;
+      height:100vh;width:100vw;margin:0;overflow:hidden;color:#fff;
+    }
+    body.light-theme{
+      background:#f4f7fb;color:#111827;
+    }
+    .app{
+      position:relative;
+      width:100vw;height:100vh;
+      background:#0e1621;
+      overflow:hidden;display:flex;
+      box-shadow:0 0 0 rgba(0,0,0,0);
+      border:0;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      width:280px;background:#17212b;
+      border-right:1px solid #111820;display:flex;flex-direction:column;
+    }
+    body.light-theme .sidebar{
+      background:#ffffff;border-right:1px solid #e5e7eb;
+    }
+    .sidebar-header{
+      padding:14px 16px;display:flex;align-items:center;gap:10px;
+      border-bottom:1px solid #111820;
+    }
+    body.light-theme .sidebar-header{
+      border-bottom:1px solid #e5e7eb;
+    }
+    .avatar-lg{
+      width:40px;height:40px;border-radius:50%;
+      background:linear-gradient(135deg,#50a6ff,#0078d7);
+      background-size:cover;background-position:center;background-repeat:no-repeat;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:600;font-size:18px;
+    }
+    .user-main{flex:1}
+    .user-name{font-size:16px;font-weight:600}
+    .user-status{font-size:12px;color:#4ade80}
+    .sidebar-actions{display:flex;gap:6px;margin-top:4px}
+    .btn{
+      border:none;border-radius:999px;padding:6px 10px;font-size:11px;
+      cursor:pointer;transition:.15s;white-space:nowrap;
+    }
+    .btn-primary{background:#2b8ce3;color:#fff}
+    .btn-outline{
+      background:transparent;color:#e5e7eb;
+      border:1px solid rgba(229,231,235,.2);
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+
+    /* PROFILE PANEL */
+    .profile-panel-backdrop{
+      position:fixed;inset:0;display:none;z-index:70;background:rgba(0,0,0,.55);
+    }
+    .profile-panel-backdrop.show{display:block;}
+    .profile-panel{
+      position:absolute;top:0;left:0;width:260px;height:100%;
+      background:#17212b;color:#e5e7eb;box-shadow:2px 0 20px rgba(0,0,0,.6);
+      padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;
+    }
+    body.light-theme .profile-panel{background:#ffffff;color:#111827;}
+    .profile-panel-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+    .profile-panel-avatar{
+      width:48px;height:48px;border-radius:50%;background:#1c2733;
+      background-size:cover;background-position:center;background-repeat:no-repeat;
+      display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;
+    }
+    .profile-panel-name{font-size:15px;font-weight:600;}
+    .profile-panel-sub{font-size:12px;color:#9ca3af;}
+    .profile-menu{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:13px;}
+    .profile-menu-item{
+      padding:7px 8px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;
+    }
+    .profile-menu-item:hover{background:#1c2733;}
+    body.light-theme .profile-menu-item:hover{background:#f1f5f9;}
+    .profile-menu-icon{width:18px;text-align:center;}
+    .profile-theme-toggle{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+    .theme-switch{
+      width:38px;height:20px;border-radius:999px;background:#1c2733;position:relative;cursor:pointer;
+    }
+    body.light-theme .theme-switch{background:#e5e7eb;}
+    .theme-switch-circle{
+      width:16px;height:16px;border-radius:50%;background:#f9fafb;position:absolute;top:2px;left:3px;transition:.15s;
+    }
+    body.light-theme .theme-switch-circle{left:19px;background:#111827;}
+
+    .sidebar-search{
+      padding:10px 16px;border-bottom:1px solid #111820;
+    }
+    .sidebar-search-top{display:flex;gap:6px;margin-bottom:6px;}
+    .sidebar-search input{
+      flex:1;padding:7px 10px;border-radius:999px;
+      background:#0f1b26;
+      border:1px solid #253444;
+      color:#e5e7eb;font-size:12px;
+    }
+    .sidebar-search input::placeholder{color:#6b7280}
+    .new-chat-btn{
+      border:none;border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer;
+      background:#2f89d7;color:#f9fafb;white-space:nowrap;
+    }
+    .new-chat-btn:hover{filter:brightness(1.05)}
+
+    .search-results{
+      margin-top:6px;font-size:12px;color:#e5e7eb;
+    }
+    .search-result-item{
+      margin-top:4px;padding:6px 8px;border-radius:8px;cursor:pointer;
+      background:rgba(15,23,42,.9);display:flex;justify-content:space-between;align-items:center;
+    }
+    .search-result-item:hover{background:rgba(31,41,55,1);}
+    .search-result-name{font-weight:500;}
+    .search-result-hint{font-size:11px;color:#9ca3af;}
+
+    .chat-list{flex:1;overflow-y:auto;padding:6px 8px 10px;background:#17212b;}
+    body.light-theme .chat-list{background:#ffffff;}
+    .chat-item{
+      display:flex;align-items:center;gap:10px;
+      padding:8px 8px;border-radius:10px;cursor:pointer;
+      transition:.15s;color:#e5e7eb;
+    }
+    .chat-item:hover{background:#1c2733}
+    .chat-item.active{background:#1f2c3a}
+    body.light-theme .chat-item:hover{background:#f1f5f9}
+    body.light-theme .chat-item.active{background:#e5f1ff}
+    .chat-avatar{
+      width:32px;height:32px;border-radius:50%;
+      background:#1c2733;display:flex;align-items:center;justify-content:center;
+      font-weight:600;font-size:16px;
+    }
+    body.light-theme .chat-avatar{background:#e5f1ff;color:#1f2937;}
+    .chat-main{flex:1;display:flex;flex-direction:column;min-width:0}
+    .chat-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chat-last{font-size:12px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* MAIN CHAT */
+    .chat{
+      flex:1;display:flex;flex-direction:column;
+      background:#0e1621;
+    }
+    body.light-theme .chat{background:#e5eff9;}
+    .chat-header{
+      height:60px;border-bottom:1px solid #111820;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;
+      background:#17212b;
+    }
+    body.light-theme .chat-header{
+      background:#ffffff;border-bottom:1px solid #e5e7eb;
+    }
+    .chat-header-left{display:flex;align-items:center;gap:10px;}
+    .chat-header-actions{display:flex;align-items:center;gap:8px;font-size:12px;}
+    .link-btn{
+      border:none;background:#1c2733;color:#e5e7eb;font-size:12px;
+      padding:6px 10px;border-radius:999px;cursor:pointer;
+    }
+    .link-btn:hover{background:#233243;}
+    body.light-theme .link-btn{background:#e5f1ff;color:#111827;}
+    body.light-theme .link-btn:hover{background:#d0e4ff;}
+    .call-btn{padding:6px 8px;min-width:0;font-size:14px;}
+    .chat-header-name{font-size:16px;font-weight:600}
+    .chat-header-status{font-size:12px;color:#6fb1ff}
+
+    .messages{
+      flex:1;overflow-y:auto;padding:14px 18px 10px;
+      display:flex;flex-direction:column;gap:4px;
+      background:#0e1621;
+    }
+    body.light-theme .messages{background:#e5eff9;}
+    .msg-row{display:flex;margin-bottom:2px;}
+    .msg-row.mine{justify-content:flex-end}
+    .msg-bubble{
+      max-width:52%;padding:8px 11px;border-radius:16px;
+      font-size:14px;line-height:1.3;position:relative;
+      display:inline-flex;flex-direction:column;gap:3px;
+    }
+    .msg-row.their .msg-bubble{
+      background:#182533;color:#e5e7eb;
+      border-top-left-radius:4px;
+    }
+    .msg-row.mine .msg-bubble{
+      background:#2b8ce3;color:#fff;
+      border-top-right-radius:4px;
+    }
+    body.light-theme .msg-row.their .msg-bubble{background:#ffffff;color:#111827;}
+    body.light-theme .msg-row.mine .msg-bubble{background:#cde4ff;color:#111827;}
+    .msg-meta{font-size:11px;opacity:.7;align-self:flex-end}
+
+    .chat-input{
+      border-top:1px solid #111820;
+      padding:10px 14px;display:flex;gap:8px;
+      background:#17212b;
+    }
+    body.light-theme .chat-input{background:#ffffff;border-top:1px solid #e5e7eb;}
+    .chat-input textarea{
+      flex:1;resize:none;border-radius:20px;border:none;
+      padding:9px 13px;font-size:14px;
+      background:#0f1b26;color:#e5e7eb;
+      height:40px;max-height:80px;outline:none;
+    }
+    body.light-theme .chat-input textarea{background:#f1f5f9;color:#111827;}
+    .chat-input textarea::placeholder{color:#6b7280}
+    .send-btn{
+      min-width:96px;border-radius:999px;border:none;cursor:pointer;
+      background:#2b8ce3;color:#f9fafb;font-weight:600;font-size:13px;
+      padding:0 18px;transition:.15s;
+    }
+    body.light-theme .send-btn{background:#2b8ce3;color:#ffffff;}
+    .send-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+    /* CALL OVERLAY */
+    .call-overlay{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.7);z-index:60;
+    }
+    .call-overlay.show{display:flex;}
+    .call-window{
+      width:840px;max-width:98vw;background:#020617;border-radius:16px;
+      padding:16px 18px 20px;box-shadow:0 24px 80px rgba(0,0,0,.9);
+      display:flex;flex-direction:column;gap:18px;
+    }
+    .call-header-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#e5e7eb;}
+    .call-header-left{display:flex;flex-direction:column;gap:2px;}
+    .call-title{font-weight:600;}
+    .call-status{font-size:12px;color:#9ca3af;}
+    .call-duration{font-size:12px;color:#6fb1ff;}
+    .call-avatars{
+      flex:1;display:flex;justify-content:center;align-items:center;gap:80px;margin-top:10px;
+    }
+    .call-avatar-block{text-align:center;color:#e5e7eb;}
+    .call-avatar{
+      width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f9fafb,#4b5563);
+      display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:600;
+      box-shadow:0 10px 30px rgba(0,0,0,.8);overflow:hidden;position:relative;
+    }
+    .call-avatar video{
+      width:100%;height:100%;border-radius:50%;object-fit:cover;display:none;
+    }
+    .call-avatar-name{margin-top:8px;font-size:14px;font-weight:500;}
+    .call-avatar-status{margin-top:2px;font-size:12px;color:#9ca3af;}
+    .call-controls{
+      display:flex;justify-content:center;margin-top:8px;gap:8px;
+    }
+    .call-control-btn{
+      border:none;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;
+      background:#111827;color:#e5e7eb;display:flex;align-items:center;gap:6px;
+    }
+    .call-control-btn span{font-size:16px;}
+    .call-control-btn:hover{background:#1f2937;}
+    .end-call-btn{
+      border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;
+      background:#ef4444;color:#f9fafb;min-width:56px;
+    }
+    .end-call-btn:hover{filter:brightness(1.05);}
+    .accept-call-btn{
+      border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;
+      background:#22c55e;color:#0f172a;min-width:56px;
+    }
+    .accept-call-btn:hover{filter:brightness(1.05);}
+    /* видео-элементи оставляем для WebRTC, но прячем */
+    .call-videos{
+      display:none;
+      margin-top:12px;display:none;justify-content:center;
+    }
+    .call-videos video{
+      max-width:720px;max-height:400px;border-radius:12px;background:#020617;
+      box-shadow:0 16px 40px rgba(0,0,0,.8);
+    }
+
+    /* MODAL */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,.55);
+      display:none;align-items:center;justify-content:center;z-index:40;
+    }
+    .modal-backdrop.show{display:flex;}
+    .modal{
+      width:360px;background:#0f172a;border-radius:14px;
+      box-shadow:0 20px 50px rgba(0,0,0,.7);
+      padding:18px 20px 16px;
+    }
+    .modal-title{font-size:18px;font-weight:600;margin-bottom:6px;}
+    .modal-sub{font-size:12px;color:#9ca3af;margin-bottom:14px;}
+    .modal label{display:block;font-size:12px;margin-bottom:4px;}
+    .modal input{
+      width:100%;padding:7px 10px;border-radius:8px;border:1px solid #374151;
+      background:#020617;color:#e5e7eb;font-size:13px;
+    }
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+    .btn-secondary{
+      border:none;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;
+      background:#111827;color:#e5e7eb;
+    }
+    .btn-secondary:hover{background:#1f2933;}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="avatar-lg" id="currentUserAvatar" style="cursor:pointer;">U</div>
+
+<!-- Оверлей звонка -->
+<div id="callOverlay" class="call-overlay">
+  <div class="call-window">
+    <div class="call-header-row">
+      <div class="call-header-left">
+        <div class="call-title" id="callTitle">Звонок</div>
+        <div class="call-duration" id="callDuration"></div>
+      </div>
+      <div class="call-status" id="callStatus">Подключение...</div>
+    </div>
+    <div class="call-avatars">
+      <div class="call-avatar-block">
+        <div class="call-avatar" id="selfCallAvatar">
+          <span>U</span>
+          <video id="localVideo" autoplay playsinline muted></video>
+        </div>
+        <div class="call-avatar-name" id="selfCallName">Вы</div>
+        <div class="call-avatar-status" id="selfCallStatus"></div>
+      </div>
+      <div class="call-avatar-block">
+        <div class="call-avatar" id="remoteCallAvatar">U</div>
+        <div class="call-avatar-name" id="remoteCallName">Собеседник</div>
+      </div>
+    </div>
+    <!-- Видео удалённого собеседника (если нужно показывать) -->
+    <div class="call-videos">
+      <video id="remoteVideo" autoplay playsinline></video>
+    </div>
+    <div class="call-controls">
+      <button id="micToggleBtn" class="call-control-btn"><span>🎙️</span><span id="micToggleText">Микрофон</span></button>
+      <button id="camToggleBtn" class="call-control-btn"><span>🎥</span><span id="camToggleText">Камера</span></button>
+      <button id="screenShareBtn" class="call-control-btn"><span>💻</span><span id="screenShareText">Экран</span></button>
+      <button class="call-control-btn" disabled><span>⋯</span></button>
+      <button id="acceptCallBtn" class="accept-call-btn" style="display:none;">Прийняти</button>
+      <button id="endCallBtn" class="end-call-btn">Скинути</button>
+    </div>
+  </div>
+</div>
+
+<!-- Звук входящего звонка -->
+<audio id="incomingRing" src="sound/DREVO - СМАРАГДОВЕ НЕБО - DREVO-17.5-203.1.mp3" preload="auto" loop></audio>
+
+<!-- Панель профиля -->
+<div id="profilePanelBackdrop" class="profile-panel-backdrop">
+  <div class="profile-panel" id="profilePanel">
+    <div class="profile-panel-header">
+      <div class="profile-panel-avatar" id="profilePanelAvatar">U</div>
+      <div>
+        <div class="profile-panel-name" id="profilePanelName">User</div>
+        <div class="profile-panel-sub">аккаунт</div>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <div class="profile-menu-item" id="profileMenuMyProfile"><span class="profile-menu-icon">👤</span><span>Мій профіль</span></div>
+      <div class="profile-menu-item" id="profileMenuContacts"><span class="profile-menu-icon">👥</span><span>Контакти</span></div>
+      <div class="profile-menu-item" id="profileMenuCalls"><span class="profile-menu-icon">📞</span><span>Виклики</span></div>
+      <div class="profile-menu-item" id="profileMenuSaved"><span class="profile-menu-icon">⭐</span><span>Збережене</span></div>
+      <div class="profile-menu-item" id="profileMenuNewGroup"><span class="profile-menu-icon">👥</span><span>Нова група</span></div>
+      <div class="profile-menu-item" id="profileMenuNewChannel"><span class="profile-menu-icon">📢</span><span>Новий канал</span></div>
+      <div class="profile-menu-item" id="profileMenuSettings"><span class="profile-menu-icon">⚙️</span><span>Налаштування</span></div>
+    </div>
+    <div class="profile-theme-toggle">
+      <span>Нічний режим</span>
+      <div id="themeSwitch" class="theme-switch"><div class="theme-switch-circle"></div></div>
+    </div>
+  </div>
+</div>
+      <div class="user-main">
+        <div class="user-name" id="currentUserName">User</div>
+        <div class="user-status">online</div>
+        <div class="sidebar-actions">
+          <button class="btn btn-primary" id="createChannelBtn">Создать канал</button>
+          <button class="btn btn-outline" id="createGroupBtn">Создать группу</button>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-search">
+      <div class="sidebar-search-top">
+        <input id="search" type="text" placeholder="Ник друга или название группы" />
+        <button id="newChatBtn" class="new-chat-btn">Чат</button>
+      </div>
+      <div style="font-size:11px;color:#9ca3af;">Введите ник друга для 1-на-1 или любое имя для группы.</div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+    <div id="chatList" class="chat-list"></div>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <div class="avatar-lg" id="activeAvatar">C</div>
+        <div>
+          <div class="chat-header-name" id="activeName">Глобальный чат</div>
+          <div class="chat-header-status" id="activeStatus">общий канал для всех подключённых</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="link-btn call-btn" id="audioCallBtn">📞</button>
+        <button class="link-btn call-btn" id="videoCallBtn">🎥</button>
+        <button class="link-btn" onclick="window.location.href='settings.html'">Настройки профиля</button>
+        <button class="link-btn" onclick="window.location.href='login.html'">Выход</button>
+      </div>
+    </header>
+    <section id="messages" class="messages"></section>
+    <footer class="chat-input">
+      <textarea id="messageInput" placeholder="Введите сообщение..."></textarea>
+      <button id="sendBtn" class="send-btn">Отправить</button>
+    </footer>
+  </main>
+</div>
+
+<!-- Модалка создания канала/группы -->
+<div id="createModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title" id="createModalTitle">Новый чат</div>
+    <div class="modal-sub" id="createModalSub">Введите название</div>
+    <label for="createNameInput">Название</label>
+    <input id="createNameInput" type="text" placeholder="Например: Друзья" />
+    <div class="modal-actions">
+      <button id="createCancelBtn" class="btn-secondary">Отмена</button>
+      <button id="createConfirmBtn" class="btn-primary">Создать</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const currentUserNameEl = document.getElementById('currentUserName');
+  const currentUserAvatarEl = document.getElementById('currentUserAvatar');
+  const chatListEl = document.getElementById('chatList');
+  const searchEl = document.getElementById('search');
+  const newChatBtn = document.getElementById('newChatBtn');
+  const searchResultsEl = document.getElementById('searchResults');
+  const createGroupBtn = document.getElementById('createGroupBtn');
+  const createChannelBtn = document.getElementById('createChannelBtn');
+
+  const audioCallBtn = document.getElementById('audioCallBtn');
+  const videoCallBtn = document.getElementById('videoCallBtn');
+  const callOverlay = document.getElementById('callOverlay');
+  const callTitleEl = document.getElementById('callTitle');
+  const callStatusEl = document.getElementById('callStatus');
+  const callDurationEl = document.getElementById('callDuration');
+  const localVideo = document.getElementById('localVideo');
+  const remoteVideo = document.getElementById('remoteVideo');
+  const callVideosEl = document.querySelector('.call-videos');
+  const endCallBtn = document.getElementById('endCallBtn');
+  const selfCallAvatar = document.getElementById('selfCallAvatar');
+  const selfAvatarLetter = selfCallAvatar ? selfCallAvatar.querySelector('span') : null;
+  const selfCallName = document.getElementById('selfCallName');
+  const selfCallStatus = document.getElementById('selfCallStatus');
+  const remoteCallAvatar = document.getElementById('remoteCallAvatar');
+  const remoteCallName = document.getElementById('remoteCallName');
+  const micToggleBtn = document.getElementById('micToggleBtn');
+  const camToggleBtn = document.getElementById('camToggleBtn');
+  const micToggleText = document.getElementById('micToggleText');
+  const camToggleText = document.getElementById('camToggleText');
+  const screenShareBtn = document.getElementById('screenShareBtn');
+  const screenShareText = document.getElementById('screenShareText');
+  const acceptCallBtn = document.getElementById('acceptCallBtn');
+  const incomingRing = document.getElementById('incomingRing');
+
+  const profilePanelBackdrop = document.getElementById('profilePanelBackdrop');
+  const profilePanelAvatar = document.getElementById('profilePanelAvatar');
+  const profilePanelName = document.getElementById('profilePanelName');
+  const themeSwitch = document.getElementById('themeSwitch');
+
+  const createModalBackdrop = document.getElementById('createModalBackdrop');
+  const createModalTitle = document.getElementById('createModalTitle');
+  const createModalSub = document.getElementById('createModalSub');
+  const createNameInput = document.getElementById('createNameInput');
+  const createCancelBtn = document.getElementById('createCancelBtn');
+  const createConfirmBtn = document.getElementById('createConfirmBtn');
+
+  let createMode = null; // 'group' | 'channel'
+  const storedEmail = localStorage.getItem('sg_user_email');
+  if (!storedEmail) {
+    window.location.href = 'login.html';
+  }
+
+  // --- Локализация (ru/uk) ---
+  function applyLanguage(lang) {
+    const isUa = lang === 'uk' || lang === 'ua';
+
+    const searchPlaceholder = isUa
+      ? 'Нік друга або назва групи'
+      : 'Ник друга или название группы';
+    if (searchEl) searchEl.placeholder = searchPlaceholder;
+
+    if (newChatBtn) newChatBtn.textContent = isUa ? 'Чат' : 'Чат';
+
+    const searchHintEl = document.querySelector('.sidebar-search div[style*="font-size:11px"]');
+    if (searchHintEl) {
+      searchHintEl.textContent = isUa
+        ? 'Введіть нік друга для 1-на-1 або будь-яке імʼя для групи.'
+        : 'Введите ник друга для 1-на-1 или любое имя для группы.';
+    }
+
+    const sendBtnEl = document.getElementById('sendBtn');
+    if (sendBtnEl) sendBtnEl.textContent = isUa ? 'Надіслати' : 'Отправить';
+  }
+
+  const socket = io();
+
+  let userName = '';
+  let currentRoomId = 'global';
+  let rtcPeer = null;
+  let localStream = null;
+  let inCall = false;
+  let isCaller = false;
+  let isVideoCall = false;
+  let micEnabled = true;
+  let camEnabled = true;
+  let screenSharing = false;
+  let originalVideoTrack = null;
+  let callStatusBase = '';
+  let pendingOffer = null; // для режима "Принять звонок"
+  let callDurationTimer = null;
+  let callDurationSeconds = 0;
+
+  function resetCallDuration() {
+    if (callDurationTimer) {
+      clearInterval(callDurationTimer);
+      callDurationTimer = null;
+    }
+    callDurationSeconds = 0;
+    if (callDurationEl) callDurationEl.textContent = '';
+  }
+
+  function startCallDuration() {
+    resetCallDuration();
+    callDurationTimer = setInterval(() => {
+      callDurationSeconds += 1;
+      const m = String(Math.floor(callDurationSeconds / 60)).padStart(2, '0');
+      const s = String(callDurationSeconds % 60).padStart(2, '0');
+      if (callDurationEl) callDurationEl.textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  // Локальный список чатов: roomId -> { title, isGroup, lastText }
+  const chats = new Map();
+
+  function ensureChat(roomId, title, isGroup) {
+    if (!chats.has(roomId)) {
+      chats.set(roomId, { roomId, title, isGroup, lastText: 'Нет сообщений' });
+    } else if (title && !chats.get(roomId).title) {
+      const existing = chats.get(roomId);
+      existing.title = title;
+      chats.set(roomId, existing);
+    }
+  }
+
+  function loadProfile() {
+    try { return JSON.parse(localStorage.getItem('sg_profile') || 'null'); }
+    catch(e) { return null; }
+  }
+
+  function initUserFromStorageOrPrompt() {
+    let profile = loadProfile();
+    const email = localStorage.getItem('sg_user_email') || '';
+    let name = (profile && (profile.username || profile.fullName)) || localStorage.getItem('sg_user_name') || 'User';
+    name = String(name).trim() || 'User';
+    userName = name;
+    localStorage.setItem('sg_user_name', userName);
+
+    if (!profile) {
+      profile = {
+        fullName: userName,
+        username: userName,
+        about: '',
+        lastName: '',
+        avatar: null,
+      };
+    } else {
+      if (!profile.username) profile.username = userName;
+      if (!profile.fullName) profile.fullName = userName;
+    }
+    localStorage.setItem('sg_profile', JSON.stringify(profile));
+
+    const displayName = profile.fullName || userName;
+    currentUserNameEl.textContent = displayName;
+
+    if (profile.avatar) {
+      currentUserAvatarEl.style.background = `url(${profile.avatar}) center/cover no-repeat`;
+      currentUserAvatarEl.textContent = '';
+      profilePanelAvatar.style.backgroundImage = `url(${profile.avatar})`;
+      profilePanelAvatar.textContent = '';
+    } else {
+      currentUserAvatarEl.style.background = 'linear-gradient(135deg,#36d1dc,#5b86e5)';
+      currentUserAvatarEl.textContent = displayName[0]?.toUpperCase() || 'U';
+      profilePanelAvatar.style.backgroundImage = '';
+      profilePanelAvatar.textContent = displayName[0]?.toUpperCase() || 'U';
+    }
+
+    profilePanelName.textContent = displayName;
+
+    socket.emit('setName', userName);
+    if (email) {
+      socket.emit('setEmail', email);
+    }
+    // Инициализируем глобальный чат
+    ensureChat('global', 'Глобальный чат', true);
+    setActiveRoom('global');
+    renderChatList();
+  }
+
+  function addMessage(msg) {
+    const row = document.createElement('div');
+    const mine = msg.from === userName;
+    row.className = 'msg-row ' + (mine ? 'mine' : 'their');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = (mine ? '' : msg.from + ': ') + msg.text;
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = msg.time || '';
+
+    bubble.appendChild(meta);
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    const chat = chats.get(msg.roomId || currentRoomId);
+    if (chat) {
+      chat.lastText = (mine ? 'Вы: ' : msg.from + ': ') + msg.text;
+    }
+    renderChatList();
+  }
+
+  function renderHistory(history) {
+    messagesEl.innerHTML = '';
+    history.forEach(addMessage);
+  }
+
+  function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    socket.emit('message', { roomId: currentRoomId, text });
+    inputEl.value = '';
+    // перестаем сигнализировать о наборе
+    socket.emit('typing', { roomId: currentRoomId, isTyping: false, name: userName });
+  }
+
+  function setActiveRoom(roomId) {
+    currentRoomId = roomId;
+    messagesEl.innerHTML = '';
+    socket.emit('joinRoom', roomId);
+    const chat = chats.get(roomId);
+    if (chat) {
+      const activeNameEl = document.getElementById('activeName');
+      const activeStatusEl = document.getElementById('activeStatus');
+      activeNameEl.textContent = chat.title || 'Чат';
+      if (roomId === 'global') {
+        activeStatusEl.textContent = 'общий канал для всех подключённых';
+      } else if (chat.isGroup) {
+        activeStatusEl.textContent = 'групповой чат';
+      } else {
+        activeStatusEl.textContent = 'личный чат 1-на-1';
+      }
+      activeStatusEl.dataset.baseStatus = activeStatusEl.textContent;
+    }
+    renderChatList();
+  }
+
+  function renderChatList() {
+    chatListEl.innerHTML = '';
+    chats.forEach((chat) => {
+      const item = document.createElement('div');
+      item.className = 'chat-item' + (chat.roomId === currentRoomId ? ' active' : '');
+
+      const av = document.createElement('div');
+      av.className = 'chat-avatar';
+      av.textContent = chat.title[0]?.toUpperCase() || '?';
+
+      const main = document.createElement('div');
+      main.className = 'chat-main';
+
+      const name = document.createElement('div');
+      name.className = 'chat-name';
+      name.textContent = chat.title;
+
+      const last = document.createElement('div');
+      last.className = 'chat-last';
+      last.textContent = chat.lastText || '';
+
+      main.appendChild(name);
+      main.appendChild(last);
+      item.appendChild(av);
+      item.appendChild(main);
+
+      item.addEventListener('click', () => {
+        setActiveRoom(chat.roomId);
+      });
+
+      chatListEl.appendChild(item);
+    });
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // --- Индикатор набора ---
+  let typingTimeout = null;
+
+  function emitTyping(isTyping) {
+    socket.emit('typing', { roomId: currentRoomId, isTyping, name: userName });
+  }
+
+  inputEl.addEventListener('input', () => {
+    if (!currentRoomId) return;
+    emitTyping(true);
+    if (typingTimeout) clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => emitTyping(false), 1500);
+  });
+
+  function performUserSearch() {
+    const value = searchEl.value.trim();
+    if (!value || !userName) {
+      searchResultsEl.innerHTML = '';
+      return;
+    }
+    const lower = value.toLowerCase();
+
+    // сначала локально найдём подходящие группы/каналы по названию
+    searchResultsEl.innerHTML = '';
+    chats.forEach((chat) => {
+      if (!chat || !chat.title) return;
+      const isRoom = chat.roomId && (chat.roomId.startsWith('group:') || chat.roomId.startsWith('channel:'));
+      if (!isRoom) return;
+      if (!chat.title.toLowerCase().includes(lower)) return;
+
+      const item = document.createElement('div');
+      item.className = 'search-result-item';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'chat-avatar';
+      avatar.style.marginRight = '8px';
+      avatar.textContent = (chat.title[0] || '?').toUpperCase();
+
+      const main = document.createElement('div');
+      main.style.display = 'flex';
+      main.style.flexDirection = 'column';
+
+      const nameSpan = document.createElement('div');
+      nameSpan.className = 'search-result-name';
+      nameSpan.textContent = chat.title;
+
+      const hintSpan = document.createElement('div');
+      hintSpan.className = 'search-result-hint';
+      hintSpan.textContent = chat.roomId.startsWith('group:') ? 'Открыть группу' : 'Открыть канал';
+
+      main.appendChild(nameSpan);
+      main.appendChild(hintSpan);
+      item.appendChild(avatar);
+      item.appendChild(main);
+
+      item.addEventListener('click', () => {
+        setActiveRoom(chat.roomId);
+        searchEl.value = '';
+        searchResultsEl.innerHTML = '';
+      });
+
+      searchResultsEl.appendChild(item);
+    });
+
+    // затем просим сервер найти пользователя по нику/email
+    socket.emit('searchUser', value);
+  }
+
+  // Приватный чат 1-на-1 по нику друга
+  newChatBtn.addEventListener('click', () => {
+    performUserSearch();
+  });
+
+  // По Enter в поле поиска тоже запускаем поиск, как в мессенджерах
+  searchEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performUserSearch();
+    }
+  });
+
+  // Если поле очистили, убираем подсказки
+  searchEl.addEventListener('input', () => {
+    if (!searchEl.value.trim()) {
+      searchResultsEl.innerHTML = '';
+    }
+  });
+
+  socket.on('searchUserResult', ({ query, found, user }) => {
+    if (!query || !found) return;
+    let value = query.trim();
+    if (user && user.username) {
+      value = user.username;
+    }
+
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'chat-avatar';
+    avatar.style.marginRight = '8px';
+    avatar.textContent = (value[0] || '?').toUpperCase();
+
+    const main = document.createElement('div');
+    main.style.display = 'flex';
+    main.style.flexDirection = 'column';
+
+    const nameSpan = document.createElement('div');
+    nameSpan.className = 'search-result-name';
+    nameSpan.textContent = value;
+
+    const hintSpan = document.createElement('div');
+    hintSpan.className = 'search-result-hint';
+    hintSpan.textContent = 'Натисніть, щоб відкрити особистий чат';
+
+    main.appendChild(nameSpan);
+    main.appendChild(hintSpan);
+    item.appendChild(avatar);
+    item.appendChild(main);
+
+    item.addEventListener('click', () => {
+      const pair = [userName.toLowerCase(), value.toLowerCase()].sort().join('|');
+      const roomId = `pm:${pair}`;
+      const title = value;
+
+      ensureChat(roomId, title, false);
+      setActiveRoom(roomId);
+      searchEl.value = '';
+      searchResultsEl.innerHTML = '';
+    });
+
+    searchResultsEl.appendChild(item);
+  });
+
+  function openCreateModal(mode) {
+    createMode = mode;
+    if (mode === 'group') {
+      createModalTitle.textContent = 'Новая группа';
+      createModalSub.textContent = 'Введите название группового чата';
+      createNameInput.placeholder = 'Например: Друзья';
+    } else {
+      createModalTitle.textContent = 'Новый канал';
+      createModalSub.textContent = 'Введите название канала';
+      createNameInput.placeholder = 'Например: Новости';
+    }
+    createNameInput.value = '';
+    createModalBackdrop.classList.add('show');
+    setTimeout(() => createNameInput.focus(), 0);
+  }
+
+  function closeCreateModal() {
+    createModalBackdrop.classList.remove('show');
+    createMode = null;
+  }
+
+  createGroupBtn.addEventListener('click', () => openCreateModal('group'));
+  createChannelBtn.addEventListener('click', () => openCreateModal('channel'));
+
+  createCancelBtn.addEventListener('click', closeCreateModal);
+  createModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === createModalBackdrop) closeCreateModal();
+  });
+
+  createConfirmBtn.addEventListener('click', () => {
+    const name = createNameInput.value.trim();
+    if (!name || !createMode) return;
+
+    const key = name.toLowerCase();
+    const roomId = `${createMode}:${key}`;
+    const title = name;
+    const isGroup = createMode === 'group';
+    ensureChat(roomId, title, isGroup);
+    setActiveRoom(roomId);
+    const ownerEmail = localStorage.getItem('sg_user_email') || '';
+    if (ownerEmail) {
+      socket.emit('registerRoom', { roomId, title, ownerEmail });
+    }
+    closeCreateModal();
+  });
+
+  socket.on('connect', () => {
+    initUserFromStorageOrPrompt();
+  });
+
+  // --- Переключение темы ---
+  function applyStoredTheme() {
+    const t = localStorage.getItem('sg_theme') || 'dark';
+    if (t === 'light') {
+      document.body.classList.add('light-theme');
+    } else {
+      document.body.classList.remove('light-theme');
+    }
+  }
+
+  applyStoredTheme();
+
+  // применяем сохранённый язык
+  const storedLang = localStorage.getItem('sg_lang') || 'ru';
+  applyLanguage(storedLang);
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-theme');
+    localStorage.setItem('sg_theme', isLight ? 'light' : 'dark');
+  }
+
+  // восстановление комнат из БД
+  socket.on('rooms', (roomIds) => {
+    if (!Array.isArray(roomIds)) return;
+    roomIds.forEach((roomId) => {
+      if (roomId === 'global') {
+        ensureChat('global', 'Глобальный чат', true);
+        return;
+      }
+      if (roomId.startsWith('group:')) {
+        const name = roomId.slice('group:'.length) || 'Группа';
+        ensureChat(roomId, name, true);
+      } else if (roomId.startsWith('channel:')) {
+        const name = roomId.slice('channel:'.length) || 'Канал';
+        ensureChat(roomId, name, true);
+      } else if (roomId.startsWith('pm:')) {
+        // для приватных чатов пытаемся показать имя собеседника, а не техническое имя
+        const raw = roomId.slice('pm:'.length); // userA|userB
+        const parts = raw.split('|');
+        let otherName = raw;
+        if (parts.length === 2 && userName) {
+          const me = userName.toLowerCase();
+          const a = parts[0].toLowerCase();
+          const b = parts[1].toLowerCase();
+          if (a === me) otherName = parts[1];
+          else if (b === me) otherName = parts[0];
+        }
+        ensureChat(roomId, otherName, false);
+      }
+    });
+    renderChatList();
+  });
+
+  // --- WebRTC / звонки ---
+
+  function updateCallAvatars() {
+    // self avatar/name из профиля
+    const profile = loadProfile() || {};
+    const displayName = profile.fullName || profile.username || userName || 'Вы';
+    selfCallName.textContent = displayName;
+    let avatarUrl = profile.avatar || '';
+
+    // если в профиле нет аватара, пробуем взять фон из основного аватара слева
+    if (!avatarUrl && currentUserAvatarEl) {
+      const cs = getComputedStyle(currentUserAvatarEl);
+      const bgImage = cs.backgroundImage || '';
+      // background-image: url("...")
+      const match = bgImage.match(/url\("?(.*?)"?\)/);
+      if (match && match[1]) {
+        avatarUrl = match[1];
+      }
+    }
+
+    if (avatarUrl) {
+      selfCallAvatar.style.background = `url(${avatarUrl}) center/cover no-repeat`;
+      if (selfAvatarLetter) selfAvatarLetter.textContent = '';
+    } else {
+      selfCallAvatar.style.background = 'radial-gradient(circle at 30% 30%,#f9fafb,#4b5563)';
+      if (selfAvatarLetter) selfAvatarLetter.textContent = (displayName[0] || 'U').toUpperCase();
+    }
+
+    // remote avatar/name из активного чата (заголовка)
+    const activeNameEl = document.getElementById('activeName');
+    const remoteName = activeNameEl ? activeNameEl.textContent.trim() : 'Собеседник';
+    remoteCallName.textContent = remoteName || 'Собеседник';
+    remoteCallAvatar.style.background = 'radial-gradient(circle at 30% 30%,#f9fafb,#4b5563)';
+    remoteCallAvatar.textContent = (remoteName[0] || 'U').toUpperCase();
+  }
+
+  function showCallOverlay(title, statusText) {
+    callTitleEl.textContent = title || 'Звонок';
+    callStatusBase = statusText || '';
+    callStatusEl.textContent = callStatusBase;
+    updateCallAvatars();
+    callOverlay.classList.add('show');
+  }
+
+  function hideCallOverlay() {
+    callOverlay.classList.remove('show');
+  }
+
+  async function createPeerConnection(roomId) {
+    const pc = new RTCPeerConnection({
+      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+    });
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        socket.emit('webrtc-ice-candidate', { roomId, candidate: event.candidate });
+      }
+    };
+
+    pc.ontrack = (event) => {
+      const [stream] = event.streams;
+      if (stream) {
+        remoteVideo.srcObject = stream;
+        if (callVideosEl) {
+          callVideosEl.style.display = 'flex';
+        }
+      }
+    };
+
+    return pc;
+  }
+
+  async function startCall(isVideo) {
+    if (!currentRoomId || !currentRoomId.startsWith('pm:')) {
+      alert('Звонки доступны только в личных чатах 1-на-1');
+      return;
+    }
+    if (inCall) return;
+
+    isCaller = true;
+    isVideoCall = !!isVideo;
+    inCall = true;
+
+    try {
+      const constraints = { audio: true, video: !!isVideo };
+      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+      localVideo.srcObject = localStream;
+      if (isVideo && localVideo) {
+        localVideo.style.display = 'block';
+        if (selfAvatarLetter) selfAvatarLetter.style.display = 'none';
+      }
+
+      rtcPeer = await createPeerConnection(currentRoomId);
+      localStream.getTracks().forEach((t) => rtcPeer.addTrack(t, localStream));
+
+      const offer = await rtcPeer.createOffer();
+      await rtcPeer.setLocalDescription(offer);
+
+      const activeNameEl = document.getElementById('activeName');
+      const remoteName = activeNameEl ? activeNameEl.textContent.trim() : '';
+      const statusText = remoteName ? `Вы звоните ${remoteName}...` : 'Ожидание ответа...';
+      showCallOverlay(isVideo ? 'Видео-звонок' : 'Аудио-звонок', statusText);
+
+      const targetEmail = localStorage.getItem('sg_user_email_target') || null;
+      socket.emit('webrtc-offer', {
+        roomId: currentRoomId,
+        sdp: offer,
+        isVideo: !!isVideo,
+        targetEmail,
+      });
+    } catch (err) {
+      console.error('Failed to start call', err);
+      alert('Не удалось начать звонок: ' + err.message);
+      endCallInternal();
+    }
+  }
+
+  async function handleIncomingOffer({ roomId, sdp, isVideo }) {
+    if (!roomId || !sdp) return;
+
+    // Автоматически переключимся в нужный личный чат, если ещё не там
+    if (currentRoomId !== roomId) {
+      setActiveRoom(roomId);
+    }
+
+    if (!roomId.startsWith('pm:')) return;
+    if (inCall) return; // уже в звонке
+
+    // Сохраняем оффер и показываем оверлей с кнопкой "Принять"
+    pendingOffer = { roomId, sdp, isVideo };
+    inCall = true;
+    isCaller = false;
+    isVideoCall = !!isVideo;
+
+    const activeNameEl = document.getElementById('activeName');
+    const callerName = activeNameEl ? activeNameEl.textContent.trim() : '';
+    const statusText = callerName
+      ? `Входящий звонок от ${callerName}`
+      : 'Входящий звонок';
+    showCallOverlay(isVideo ? 'Видео-звонок' : 'Аудио-звонок', statusText);
+    if (acceptCallBtn) acceptCallBtn.style.display = 'inline-flex';
+    if (incomingRing) {
+      incomingRing.currentTime = 0;
+      incomingRing.play().catch(() => {});
+    }
+  }
+
+  async function acceptIncomingCall() {
+    if (!pendingOffer) return;
+    const { roomId, sdp, isVideo } = pendingOffer;
+    pendingOffer = null;
+    try {
+      const constraints = { audio: true, video: !!isVideo };
+      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+      localVideo.srcObject = localStream;
+      if (isVideo && localVideo) {
+        localVideo.style.display = 'block';
+        if (selfAvatarLetter) selfAvatarLetter.style.display = 'none';
+      }
+
+      rtcPeer = await createPeerConnection(roomId);
+      localStream.getTracks().forEach((t) => rtcPeer.addTrack(t, localStream));
+
+      await rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp));
+      const answer = await rtcPeer.createAnswer();
+      await rtcPeer.setLocalDescription(answer);
+
+      socket.emit('webrtc-answer', { roomId, sdp: answer });
+
+      callStatusBase = 'Соединение установлено';
+      callStatusEl.textContent = callStatusBase;
+      if (acceptCallBtn) acceptCallBtn.style.display = 'none';
+      startCallDuration();
+      if (incomingRing) {
+        incomingRing.pause();
+        incomingRing.currentTime = 0;
+      }
+    } catch (err) {
+      console.error('Failed to accept call', err);
+      alert('Ошибка при принятии звонка: ' + err.message);
+      endCallInternal();
+    }
+  }
+
+  async function handleIncomingAnswer({ roomId, sdp }) {
+    if (!rtcPeer || !inCall) return;
+    try {
+      // Устанавливаем answer только если сейчас есть локальный offer
+      if (rtcPeer.signalingState === 'have-local-offer') {
+        await rtcPeer.setRemoteDescription(new RTCSessionDescription(sdp));
+        callStatusBase = 'Соединение установлено';
+        callStatusEl.textContent = callStatusBase;
+        startCallDuration();
+      }
+    } catch (err) {
+      console.error('Failed to handle answer', err);
+    }
+  }
+
+  async function handleIncomingIce({ candidate }) {
+    if (!rtcPeer || !candidate) return;
+    try {
+      await rtcPeer.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (err) {
+      console.error('Failed to add ICE candidate', err);
+    }
+  }
+
+  function endCallInternal() {
+    if (localStream) {
+      localStream.getTracks().forEach((t) => t.stop());
+      localStream = null;
+    }
+    if (rtcPeer) {
+      try { rtcPeer.close(); } catch (e) {}
+      rtcPeer = null;
+    }
+    inCall = false;
+    isCaller = false;
+    hideCallOverlay();
+    remoteVideo.srcObject = null;
+    localVideo.srcObject = null;
+    if (localVideo) localVideo.style.display = 'none';
+    if (selfAvatarLetter) selfAvatarLetter.style.display = '';
+    micEnabled = true;
+    camEnabled = true;
+    micToggleText.textContent = 'Микрофон';
+    camToggleText.textContent = 'Камера';
+    if (selfCallStatus) selfCallStatus.textContent = '';
+    screenSharing = false;
+    originalVideoTrack = null;
+    if (screenShareText) screenShareText.textContent = 'Экран';
+    pendingOffer = null;
+    if (acceptCallBtn) acceptCallBtn.style.display = 'none';
+    resetCallDuration();
+    if (incomingRing) {
+      incomingRing.pause();
+      incomingRing.currentTime = 0;
+    }
+  }
+
+  function endCall() {
+    if (!inCall) return;
+    const roomId = currentRoomId;
+    socket.emit('webrtc-end-call', { roomId });
+    endCallInternal();
+  }
+
+  function setTrackEnabled(kind, enabled) {
+    if (!localStream) return;
+    localStream.getTracks().forEach((t) => {
+      if (t.kind === kind) t.enabled = enabled;
+    });
+  }
+
+  function toggleMic() {
+    if (!localStream) return;
+    micEnabled = !micEnabled;
+    setTrackEnabled('audio', micEnabled);
+    micToggleText.textContent = micEnabled ? 'Микрофон' : 'Микрофон выкл';
+    if (selfCallStatus) {
+      selfCallStatus.textContent = micEnabled ? '' : 'Микрофон выкл';
+    }
+  }
+
+  async function toggleCam() {
+    if (!inCall || !rtcPeer) return;
+
+    // если ещё нет локального стрима или в нём нет видеотрека — включаем камеру
+    const hasVideo = localStream && localStream.getVideoTracks().length > 0;
+    if (!hasVideo) {
+      try {
+        const camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const camTrack = camStream.getVideoTracks()[0];
+        if (!camTrack) return;
+
+        if (!localStream) {
+          // если раньше был только аудио, создаём общий стрим
+          localStream = new MediaStream();
+        }
+
+        const sender = rtcPeer.getSenders().find((s) => s.track && s.track.kind === 'video');
+        if (sender) {
+          await sender.replaceTrack(camTrack);
+        } else {
+          rtcPeer.addTrack(camTrack, camStream);
+        }
+
+        localStream.getVideoTracks().forEach((t) => t.stop());
+        localStream.getVideoTracks().forEach((t) => localStream.removeTrack(t));
+        localStream.addTrack(camTrack);
+
+        localVideo.srcObject = localStream;
+        camEnabled = true;
+        isVideoCall = true;
+        camToggleText.textContent = 'Камера';
+        if (localVideo) localVideo.style.display = 'block';
+        if (selfAvatarLetter) selfAvatarLetter.style.display = 'none';
+      } catch (err) {
+        console.error('Failed to enable camera', err);
+      }
+      return;
+    }
+
+    // если видеотрек уже есть — просто мутим/размьютим
+    camEnabled = !camEnabled;
+    setTrackEnabled('video', camEnabled);
+    camToggleText.textContent = camEnabled ? 'Камера' : 'Камера выкл';
+    if (localVideo) {
+      localVideo.style.display = camEnabled ? 'block' : 'none';
+    }
+    if (selfAvatarLetter) {
+      selfAvatarLetter.style.display = camEnabled ? 'none' : '';
+    }
+  }
+
+  async function startScreenShare() {
+    if (!inCall || !rtcPeer) return;
+    try {
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const screenTrack = displayStream.getVideoTracks()[0];
+      if (!screenTrack) return;
+
+      // запомним оригинальный видеотрек, если ещё не
+      if (!originalVideoTrack && localStream) {
+        const existingVideo = localStream.getVideoTracks()[0];
+        if (existingVideo) originalVideoTrack = existingVideo;
+      }
+
+      // заменить видеотрек в peer connection
+      const sender = rtcPeer.getSenders().find((s) => s.track && s.track.kind === 'video');
+      if (sender) {
+        await sender.replaceTrack(screenTrack);
+      }
+
+      if (localStream) {
+        localStream.getVideoTracks().forEach((t) => t.stop());
+        // удалить старые video-треки
+        localStream.getVideoTracks().forEach((t) => localStream.removeTrack(t));
+        localStream.addTrack(screenTrack);
+      }
+
+      localVideo.srcObject = displayStream;
+      if (localVideo) {
+        localVideo.style.display = 'block';
+      }
+      if (selfAvatarLetter) {
+        selfAvatarLetter.style.display = 'none';
+      }
+      if (callVideosEl) {
+        callVideosEl.style.display = 'flex';
+      }
+      screenSharing = true;
+      if (screenShareText) screenShareText.textContent = 'Экран выкл';
+      // Обновим статус в шапке
+      callStatusEl.textContent = callStatusBase
+        ? `${callStatusBase} · Экран включен`
+        : 'Экран включен';
+      if (selfCallStatus) {
+        selfCallStatus.textContent = 'Экран включен';
+      }
+
+      screenTrack.onended = () => {
+        // пользователь сам остановил шаринг в системном диалоге
+        if (screenSharing) {
+          stopScreenShare();
+        }
+      };
+    } catch (err) {
+      console.error('Failed to start screen share', err);
+    }
+  }
+
+  async function stopScreenShare() {
+    if (!inCall || !rtcPeer || !screenSharing) return;
+    try {
+      // восстановить камеру, если она была
+      let newVideoStream = null;
+      if (originalVideoTrack) {
+        // попытаемся восстановить камеру через getUserMedia
+        newVideoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const camTrack = newVideoStream.getVideoTracks()[0];
+        if (camTrack) {
+          const sender = rtcPeer.getSenders().find((s) => s.track && s.track.kind === 'video');
+          if (sender) await sender.replaceTrack(camTrack);
+
+          if (localStream) {
+            localStream.getVideoTracks().forEach((t) => t.stop());
+            localStream.getVideoTracks().forEach((t) => localStream.removeTrack(t));
+            localStream.addTrack(camTrack);
+          }
+          localVideo.srcObject = localStream;
+        }
+      }
+    } catch (err) {
+      console.error('Failed to stop screen share', err);
+    } finally {
+      screenSharing = false;
+      if (screenShareText) screenShareText.textContent = 'Экран';
+      // Вернуть базовый статус в шапку
+      callStatusEl.textContent = callStatusBase || '';
+      if (selfCallStatus && selfCallStatus.textContent === 'Экран включен') {
+        selfCallStatus.textContent = '';
+      }
+      if (callVideosEl) {
+        callVideosEl.style.display = 'none';
+      }
+    }
+  }
+
+  function toggleScreenShare() {
+    if (!inCall) return;
+    if (!screenSharing) {
+      startScreenShare();
+    } else {
+      stopScreenShare();
+    }
+  }
+
+  audioCallBtn.addEventListener('click', () => startCall(false));
+  videoCallBtn.addEventListener('click', () => startCall(true));
+  endCallBtn.addEventListener('click', endCall);
+  micToggleBtn.addEventListener('click', toggleMic);
+  camToggleBtn.addEventListener('click', toggleCam);
+   screenShareBtn.addEventListener('click', toggleScreenShare);
+  acceptCallBtn.addEventListener('click', acceptIncomingCall);
+
+  socket.on('webrtc-offer', handleIncomingOffer);
+  socket.on('webrtc-answer', handleIncomingAnswer);
+  socket.on('webrtc-ice-candidate', ({ candidate }) => handleIncomingIce({ candidate }));
+  socket.on('webrtc-end-call', () => {
+    if (inCall) {
+      alert('Собеседник завершил звонок');
+      endCallInternal();
+    }
+  });
+
+  socket.on('history', (payload) => {
+    if (!payload || payload.roomId !== currentRoomId) return;
+    renderHistory(payload.history || []);
+  });
+
+  socket.on('message', (msg) => {
+    // сообщения приходят только из комнаты, но проверим на всякий
+    if (msg.roomId !== currentRoomId) {
+      // обновим превью чата, но не вставляем в текущий поток
+      const chat = chats.get(msg.roomId);
+      if (chat) {
+        chat.lastText = msg.text;
+        renderChatList();
+      }
+      return;
+    }
+    addMessage(msg);
+  });
+
+  socket.on('typing', ({ roomId, isTyping }) => {
+    if (!roomId || roomId !== currentRoomId) return;
+    const activeStatusEl = document.getElementById('activeStatus');
+    if (!activeStatusEl) return;
+    const base = activeStatusEl.dataset.baseStatus || activeStatusEl.textContent;
+    if (isTyping) {
+      activeStatusEl.textContent = 'печатает...';
+    } else {
+      activeStatusEl.textContent = base;
+    }
+  });
+
+  // --- Панель профиля ---
+  function openProfilePanel() {
+    profilePanelBackdrop.classList.add('show');
+  }
+
+  function closeProfilePanel() {
+    profilePanelBackdrop.classList.remove('show');
+  }
+
+  currentUserAvatarEl.addEventListener('click', openProfilePanel);
+  profilePanelBackdrop.addEventListener('click', (e) => {
+    if (e.target === profilePanelBackdrop) closeProfilePanel();
+  });
+
+  themeSwitch.addEventListener('click', () => {
+    toggleTheme();
+  });
+
+  document.getElementById('profileMenuMyProfile').addEventListener('click', () => {
+    window.location.href = 'settings.html';
+  });
+  document.getElementById('profileMenuSettings').addEventListener('click', () => {
+    window.location.href = 'settings.html';
+  });
+  document.getElementById('profileMenuContacts').addEventListener('click', () => {
+    closeProfilePanel();
+    alert('Контакти ще в розробці');
+  });
+  document.getElementById('profileMenuCalls').addEventListener('click', () => {
+    closeProfilePanel();
+    alert('Історія викликів ще в розробці');
+  });
+  document.getElementById('profileMenuSaved').addEventListener('click', () => {
+    closeProfilePanel();
+    const email = localStorage.getItem('sg_user_email') || userName || 'me';
+    const roomId = `saved:${email}`;
+    const title = 'Збережене';
+    ensureChat(roomId, title, false);
+    setActiveRoom(roomId);
+  });
+  document.getElementById('profileMenuNewGroup').addEventListener('click', () => {
+    closeProfilePanel();
+    openCreateModal('group');
+  });
+  document.getElementById('profileMenuNewChannel').addEventListener('click', () => {
+    closeProfilePanel();
+    openCreateModal('channel');
+  });
+</script>
+</body>
+</html>
